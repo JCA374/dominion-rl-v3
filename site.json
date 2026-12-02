@@ -184,8 +184,8 @@
  ],
  "ab": {
   "title": "c2 league A/B (c3a vs c3b)",
-  "x": "hours",
-  "x_label": "hours since each run started",
+  "x": "cpu_hours",
+  "x_label": "CPU hours of training (equal compute: the arms now run one after the other)",
   "smooth": 20,
   "runs": [
    {

@@ -324,6 +324,9 @@ def main():
         stage, stage_start = ck.get("stage", 0), ck.get("stage_start", 1)
         totals = ck.get("totals", {"games": 0, "updates": 0, "cpu_s": 0.0})
         log.event("run_resume", iter=it, stage=STAGES[stage]["name"])
+        if os.path.exists(os.path.join(d, "stats.csv")):      # hours keep counting across a resume
+            with open(os.path.join(d, "stats.csv")) as f:
+                t0 -= 3600 * float(list(csv.DictReader(f))[-1]["hours"])
     else:
         log.event("run_start", config=cfg, init_from=args.init_from)
         totals = {"games": 0, "updates": 0, "cpu_s": 0.0}
