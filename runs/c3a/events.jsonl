@@ -13,3 +13,4 @@
 {"t": "2026-12-02T22:57:21", "kind": "goal_best", "iter": 188, "check": {"score": 0.915, "n": 200}, "champion": "runs/c3a/net_188.npy", "eval": "GA 0.915 champ 0.670 BM 1.000 Smithy 0.906 Witch 0.885 bots 0.931"}
 {"t": "2026-12-02T23:04:25", "kind": "goal_best", "iter": 217, "check": {"score": 0.9325, "n": 200}, "champion": "runs/c3a/net_217.npy", "eval": "GA 0.932 champ 0.690 BM 1.000 Smithy 0.969 Witch 0.938 bots 0.969"}
 {"t": "2026-12-02T23:42:47", "kind": "rejected", "iter": 378, "errors": 0, "overflow": 1}
+{"t": "2026-12-03T00:00:07", "kind": "rejected", "iter": 450, "errors": 0, "overflow": 1}
