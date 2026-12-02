@@ -274,6 +274,11 @@ def build():
             e['replay'] = replay_for(h, os.path.join(ROOT, r['policy']), 'goal_' + os.path.basename(g).replace('.json', '.gif'),
                                      CFG.get('replay_seed', 3_000_777_000) + 1000)
         log.append(e)
+    if h and hasattr(h, 'log_extra'):
+        try:
+            log.extend(h.log_extra() or [])          # project-specific synthetic log lines (e.g. a periodic progress
+        except Exception as ex:                      # line for a run that disables train.py's own periodic check)
+            print('log_extra failed', ex)
     log.sort(key=lambda e: e['t'], reverse=True)
 
     def res(pat):
@@ -281,7 +286,7 @@ def build():
                 for p in sorted(glob.glob(os.path.join(ROOT, 'results', pat)))}
     goals = res('goal_*.json')
     status = {'updated': time.strftime('%Y-%m-%d %H:%M'), 'updated_ts': time.time(), 'config': {k: CFG.get(k) for k in
-              ('title', 'deadline', 'deadline_text', 'goal', 'goal_text', 'chart', 'charts', 'cards', 'names', 'repo', 'stale_minutes')},
+              ('title', 'deadline', 'deadline_text', 'goal', 'goal_text', 'chart', 'charts', 'cards', 'names', 'repo', 'stale_minutes', 'ab')},
               'runs': runs, 'baselines': res('baseline_*.json'), 'bakeoff': res('bake_*.json'), 'goals': goals,
               'timeline': timeline, 'decisions': sorted(decisions, key=lambda d: d['t'], reverse=True), 'reports': reps}
     status['strip'] = strip(runs, goals)
@@ -312,6 +317,27 @@ def strip(runs, goals):
     if best:
         out['verified_text'] = fmt(best.get(metric))
         out['verified_sub'] = f"{best.get('label') or 'goal check'}, n={best.get('n', '?')}"
+    ab_cfg = CFG.get('ab')
+    if ab_cfg and ab_cfg.get('runs'):
+        by_run = {r['run']: r for r in runs}
+        mkey = ((ab_cfg.get('charts') or [{}])[0]).get('key', metric)       # the A/B's first chart's metric
+        ab = []
+        for spec in ab_cfg['runs']:
+            r = by_run.get(spec['run'])
+            last = (r or {}).get('last', {})
+            v = last.get(mkey)
+            try:
+                v = float(v) if v not in (None, '', 'nan') else None
+            except (TypeError, ValueError):
+                v = None
+            h = last.get('hours')
+            try:
+                h = float(h) if h not in (None, '', 'nan') else None
+            except (TypeError, ValueError):
+                h = None
+            ab.append({'run': spec['run'], 'label': spec.get('label', spec['run']), 'alive': bool(r and r['alive']),
+                       'value_text': fmt(v), 'hours_text': f'{h:.1f} h' if h is not None else None})
+        out['ab'] = ab                      # one entry per site.json "ab.runs": the A/B list to extend for a later run
     return out
 
 

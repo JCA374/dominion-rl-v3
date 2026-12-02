@@ -474,6 +474,67 @@ def playvs_files(docs_dir):
     json.dump(models, open(os.path.join(out, "models.json"), "w"), indent=1)
 
 
+# ── Log: synthetic progress lines for the A/B runs ─────────────────────────────────────────
+
+AB_PROGRESS_EVERY = 25   # a log line every this many iterations, for the runs listed in site.json "ab.runs" (today
+                          # c3a/c3b): the c2-league stage sets train.py's own periodic check (goal_every) to 0 to
+                          # save CPU while two runs share the machine, so without this the log would show only
+                          # run_start/stage_start/init_check and the rare new-best-vs-GA-base events.
+
+
+def log_extra():
+    """One synthetic 'progress' log entry every AB_PROGRESS_EVERY iterations, per run in site.json "ab.runs", read
+    straight from that run's stats.csv (never written there). Extending the A/B to a later run (c3a continuing alone,
+    or a new c4) needs only that one site.json list edited; this keeps working unchanged."""
+    import csv
+    import time as _time
+    cfg = json.load(open(os.path.join(ROOT, "site.json")))
+    names = [r["run"] for r in (cfg.get("ab") or {}).get("runs", [])]
+    out = []
+    for name in names:
+        rdir = os.path.join(ROOT, "runs", name)
+        spath, epath = os.path.join(rdir, "stats.csv"), os.path.join(rdir, "events.jsonl")
+        if not os.path.exists(spath):
+            continue
+        t0 = None
+        if os.path.exists(epath):
+            for line in open(epath):
+                e = json.loads(line)
+                if e.get("kind") in ("run_start", "run_resume"):
+                    t0 = e["t"]              # the latest start/resume before now: hours resets there too
+        with open(spath) as f:
+            rows = list(csv.DictReader(f))
+
+        def val(r, k):
+            v = r.get(k)
+            try:
+                return round(float(v), 4) if v not in (None, "", "nan") else None
+            except ValueError:
+                return None
+
+        for r in rows:
+            try:
+                it = int(r["iter"])
+            except (KeyError, ValueError):
+                continue
+            if it == 0 or it % AB_PROGRESS_EVERY:
+                continue
+            hours = val(r, "hours")
+            t = t0
+            if t0 and hours is not None:
+                for p in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
+                    try:
+                        t = _time.strftime("%Y-%m-%d %H:%M:%S",
+                                            _time.localtime(_time.mktime(_time.strptime(t0[:19], p)) + hours * 3600))
+                        break
+                    except ValueError:
+                        pass
+            out.append({"kind": "progress", "t": t or "", "run": name, "iter": it, "hours": hours,
+                       "eval_vs_c2": val(r, "eval_vs_c2"), "eval_GA_base": val(r, "eval_GA_base"),
+                       "eval_champion": val(r, "eval_champion"), "stage": r.get("stage")})
+    return out
+
+
 def audits():
     """Chain exam and card audit for rl-v3's newest net at every 100 iterations (each ~10 s), once."""
     import subprocess

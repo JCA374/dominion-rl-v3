@@ -21,6 +21,7 @@ async function main() {
     $('eta').innerHTML = eta(rows, C.chart || {}, target, main);
     extraCharts(rows, C);
   }
+  abCompare(stats, C);
   timeline(status);
   runTable(runs, C, metric);
   const reps = status.reports || [];
@@ -75,6 +76,24 @@ function extraCharts(rows, C) {
   else $('morenote').textContent = 'Charts chosen in site.json "charts".';
   $('charts').innerHTML = charts.map((c, i) => `<div class="chartbox"><h3>${esc(c.title || '')}</h3><div class="h"><canvas id="xc${i}"></canvas></div></div>`).join('');
   charts.forEach((c, i) => lineChart($('xc' + i), rows, { x: xk, x_scale: (C.chart || {}).x_scale, x_label: (C.chart || {}).x_label, percent: false, ...c }, null, null));
+}
+/** A/B run comparison: the same metric(s) for several runs on one chart each, x = site.json "ab.x" (default "hours",
+ *  i.e. hours since each run's OWN start, so runs that began at the same moment stay comparable at equal wall time).
+ *  Config lives entirely in site.json "ab": {runs: [{run,label,color}], charts: [{key,title,y_label,goal}], smooth}.
+ *  Add a later run (a continuing c3a, or a new c4) by editing that one "ab.runs" list; no other file needs a change. */
+function abCompare(stats, C) {
+  const ab = C.ab, el = $('ab'), note = $('abnote');
+  if (!el) return;
+  const runs = (ab || {}).runs || [], charts = (ab || {}).charts || [];
+  if (!runs.length || !charts.length) { el.innerHTML = ''; if (note) note.textContent = ''; return; }
+  if (note) note.textContent = `Faint points are single noisy evaluations (100 games ≈ ±5 pts of luck); the ` +
+    `heavier line is the rolling mean over the last ${ab.smooth || 20} iterations. x axis: ${ab.x_label || 'hours since each run started'}.`;
+  el.innerHTML = charts.map((c, i) => `<div class="chartbox"><h3>${esc(c.title || c.key)}</h3><div class="h"><canvas id="abc${i}"></canvas></div></div>`).join('');
+  charts.forEach((c, i) => {
+    const rrows = runs.map((r) => ({ label: r.label || r.run, color: r.color, rows: (stats || {})[r.run] || [] }));
+    compareChart($('abc' + i), rrows, { x: ab.x || 'hours', x_label: ab.x_label, key: c.key, percent: c.percent !== false,
+      y_label: c.y_label, goal: c.goal, smooth: ab.smooth || 20 });
+  });
 }
 /** Stage timeline per run from events: a bar from stage_start to the next stage_start / stage_pass / stage_cap / now. */
 function timeline(status) {

@@ -20,6 +20,17 @@ by training; nothing is estimated except the ETA, which says so.</p>
   <p id="eta"></p>
 </section>
 <section>
+  <h2>A/B: c2 league (c3a vs c3b)</h2>
+  <p class="lede">c3a (c2's own 256-unit network, unchanged) and c3b (the same network widened to 384 units by
+  function-preserving net2net, so it starts out making the exact same decisions as c2) train side by side from c2 on
+  the same stream of games, so the comparison is fair. The x axis is hours since each run's <i>own</i> start, so the
+  widened net's ~1.6x slower iterations do not distort the comparison. At about hour 12 the arm ahead in a large,
+  separate match against c2 continues alone for the rest of the 48 hours; the other stops (see
+  <a href="index.html">Overview</a>).</p>
+  <p class="muted small" id="abnote"></p>
+  <div class="charts" id="ab"></div>
+</section>
+<section>
   <h2>Goal table</h2>
   <p class="muted">Every agent measured on episodes it never saw. The 95% interval is a Wilson interval.</p>
   <div class="tablewrap"><table class="t" id="goaltable"></table></div>
@@ -46,10 +57,10 @@ by training; nothing is estimated except the ETA, which says so.</p>
 </main>
 <footer>Updated automatically every 15 minutes. "Best check" is the best of many checks and flatters (winner's curse); the goal table is the honest number.</footer>
 <script src="site.js?v=3bcf045e"></script>
-<script src="common.js?v=958183f8"></script>
-<script src="project.js?v=bc963fa2"></script>
+<script src="common.js?v=a74d34e7"></script>
+<script src="project.js?v=ab399d57"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="charts.js?v=349556e8"></script>
-<script src="training.js?v=4adfdc84"></script>
+<script src="charts.js?v=3a24689b"></script>
+<script src="training.js?v=695466b2"></script>
 </body>
 </html>

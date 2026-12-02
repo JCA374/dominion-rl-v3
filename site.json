@@ -1,11 +1,13 @@
 {
  "title": "Dominion rl-v3: Chain",
- "icon": "\u26d3\ufe0f",
+ "icon": "⛓️",
  "repo": "JCA374/dominion-rl-v3",
+ "deadline": "2026-12-04T21:43:00+01:00",
+ "deadline_text": "the 48-hour c2-league push ends",
  "goal": {
-  "metric": "vs_rl",
-  "target": 0.55,
-  "label": "Head to head vs rl-v1's champion",
+  "metric": "eval_vs_c2",
+  "target": 0.53,
+  "label": "Head to head vs frozen c2 (c2 league, 100 games/iteration)",
   "columns": [
    [
     "score",
@@ -29,29 +31,29 @@
    ]
   ]
  },
- "goal_text": "the best Dominion model yet: at least 55% head to head against rl-v1's champion (net 2,200), without dropping below its 82.8% against the GA base",
+ "goal_text": "beat the current best net, c2 (net 2,654), at least 53-55% head to head on 2,000+ fresh games — the 48-hour c2-league A/B that started 2026-12-02 21:43 CET — without dropping below its 82.8% against the GA base",
  "names": {},
  "chart": {
   "x": "iter",
   "x_scale": 1,
-  "x_label": "PPO iteration (3,000 games each)",
+  "x_label": "PPO iteration (1,500 games each, c2 league)",
   "y_label": "score %",
   "series": [
    {
-    "key": "eval_champion",
-    "label": "vs rl-v1's champion (200 eval games, head to head)",
+    "key": "eval_vs_c2",
+    "label": "vs frozen c2 (100 eval games, head to head)",
     "style": "both",
     "color": "--accent"
    },
    {
     "key": "eval_GA_base",
-    "label": "vs GA base (400 eval games)",
+    "label": "vs GA base (200 eval games)",
     "style": "both",
     "color": "--good"
    },
    {
-    "key": "eval_bots",
-    "label": "vs the 3 bots (300 eval games)",
+    "key": "eval_champion",
+    "label": "vs rl-v1's old champion (200 eval games)",
     "style": "points",
     "color": "--bad"
    }
@@ -64,7 +66,7 @@
    "series": [
     {
      "key": "stage",
-     "label": "1 home league \u00b7 2 champion \u00b7 3 open league"
+     "label": "1 home league · 2 champion · 3 open league · 4 c2 league"
     }
    ]
   },
@@ -73,6 +75,14 @@
    "y_label": "score %",
    "percent": true,
    "series": [
+    {
+     "key": "selfplay_vs_frozen_c2",
+     "label": "vs frozen c2"
+    },
+    {
+     "key": "selfplay_vs_frozen_c1",
+     "label": "vs frozen c1"
+    },
     {
      "key": "selfplay_vs_champion",
      "label": "vs champion"
@@ -172,34 +182,65 @@
    ]
   }
  ],
+ "ab": {
+  "title": "c2 league A/B (c3a vs c3b)",
+  "x": "hours",
+  "x_label": "hours since each run started",
+  "smooth": 20,
+  "runs": [
+   {
+    "run": "c3a",
+    "label": "c3a · 256h, c2 as is",
+    "color": "--accent"
+   },
+   {
+    "run": "c3b",
+    "label": "c3b · 384h, widened by net2net",
+    "color": "--good"
+   }
+  ],
+  "charts": [
+   {
+    "key": "eval_vs_c2",
+    "title": "Head to head vs frozen c2 (100 games/iteration)",
+    "y_label": "score %",
+    "goal": 0.5
+   },
+   {
+    "key": "eval_GA_base",
+    "title": "vs GA base (200 games/iteration)",
+    "y_label": "score %"
+   }
+  ]
+ },
  "cards": [
   {
    "label": "Iteration",
    "key": "iter",
-   "sub": "3,000 games each"
+   "sub": "games/iteration vary by stage"
   },
   {
    "label": "Stage",
    "key": "stage",
-   "sub": "1 home \u00b7 2 champion \u00b7 3 open"
+   "sub": "4 = c2 league"
   },
   {
-   "label": "vs champion",
-   "key": "eval_champion",
+   "label": "vs frozen c2",
+   "key": "eval_vs_c2",
    "fmt": "pct",
-   "sub": "200 eval games, \u00b17%"
+   "sub": "100 eval games, noisy (±5pts or so)"
   },
   {
    "label": "vs GA base",
    "key": "eval_GA_base",
    "fmt": "pct",
-   "sub": "400 eval games, \u00b15%"
+   "sub": "200 eval games"
   },
   {
    "label": "vs bots",
    "key": "eval_bots",
    "fmt": "pct",
-   "sub": "300 eval games"
+   "sub": "eval games"
   }
  ],
  "stale_minutes": 60,
@@ -211,6 +252,6 @@
   "runs/*/config.json",
   "runs/*/curriculum.json"
  ],
- "main_run": "c2",
- "best_column": "eval_champion"
+ "main_run": "c3a",
+ "best_column": "eval_vs_c2"
 }

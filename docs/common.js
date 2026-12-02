@@ -46,6 +46,11 @@ function statusStrip(st) {
   if (s.stage) parts.push(`stage <b>${esc(s.stage)}</b>`);
   if (s.best_text) parts.push(`best <b>${esc(s.best_text)}</b>`);
   if (s.goal_text) parts.push(`goal ${esc(s.goal_text)}`);
+  if (s.ab && s.ab.length) {                  // several runs trained side by side (site.json "ab"): one at a time
+    parts.push('A/B: ' + s.ab.map((a) => `${esc(a.label || a.run)} ` +
+      `${a.alive ? '<span class="dot on"></span>training' : '<span class="dot"></span>stopped'}` +
+      `${a.value_text ? ' ' + esc(a.value_text) : ''}${a.hours_text ? ' (' + esc(a.hours_text) + ')' : ''}`).join(' <span class="sep">·</span> '));
+  }
   parts.push(`<a href="training.html">updated ${age != null ? ago(age) : esc(st.updated)}</a>`);
   el.innerHTML = parts.map((x) => `<span>${x}</span>`).join('<span class="sep">·</span>');
   if (age != null && age > staleAfter) {

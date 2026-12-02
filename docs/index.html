@@ -15,8 +15,9 @@ its action cards in the right order</b> (Village before Smithy, Festival before 
 statistical model that calculates chains? We measured it and got a clear answer (see <a href="chains.html">Chains</a>).
 That answer decided the rest: rl-v3 takes the strongest network so far, rl-v1's champion, and goes on training it with new
 inputs, a curriculum aimed at beating that same champion, and a <b>card school</b> for the cards it never tried
-(<a href="cards.html">Cards</a>). <b>Goal:</b> at least 55% head to head against rl-v1's champion, measured on 1,000 fresh
-games, while staying at or above its 82.8% against the GA genome.</p>
+(<a href="cards.html">Cards</a>). That line of training produced <b>c2</b>, the best net to date (82-88% vs the GA base).
+<b>Current goal (updated 2026-12-02):</b> beat <b>c2</b> itself, at least <b>53-55%</b> head to head on 2,000+ fresh
+games, while staying at or above its 82.8% against the GA genome &mdash; see the new phase just below.</p>
   <p class="countdown" id="countdown"></p>
 </header>
 
@@ -24,6 +25,43 @@ games, while staying at or above its 82.8% against the GA genome.</p>
   <h2>Status now</h2>
   <div class="cards" id="cards"></div>
   <p class="muted small">Numbers come from the run files and update every 15 minutes. Details on the <a href="training.html">Training</a> tab; the stages on <a href="curriculum.html">Curriculum</a>.</p>
+</section>
+
+<section>
+  <h2>Current phase: breaking c2's plateau <span class="muted small">started 2026-12-02 21:43 CET &middot; 48 h push</span></h2>
+  <p class="lede"><b>Goal:</b> beat c2 (net 2,654, frozen as <code>opponents/rl3_c2_2654.npy</code>) at least
+  <b>53-55%</b> head to head, measured on 2,000+ fresh games, without losing ground against the older opponents
+  (GA base, the bots, az-v1, rl-v2). Live progress on <a href="training.html">Training</a>; every run event on
+  <a href="log.html">Log</a>.</p>
+  <p><b>What changed, and why.</b> Two expert models (Codex and Gemini, consulted as a second opinion) agreed that c2
+  had plateaued for a structural reason, not because it had run out of things to learn: <b>about 85% of its training
+  games were against opponents it already beat</b> &mdash; its own past snapshots, the GA base, the simple bots &mdash;
+  so most updates reinforced habits it already had instead of fixing the ones that still lose it games. On top of that,
+  roughly <b>20% of its games forced its opening buy</b> (the card school), which crowded out ordinary self-play just
+  when it needed more of it. The fix is a new stage, <b>"c2 league"</b>, that rebalances the mix toward opponents it
+  has not already solved: 35% of games are against a frozen copy of <b>c2 itself</b>, 5% against frozen c1, then of
+  what remains 30% past snapshots, 5% the old rl-v1 champion, 5% GA base, 3% bots and 2% rl-v2, and the rest ordinary
+  self-play. No games force an opening buy this time.</p>
+  <p><b>The A/B.</b> Two copies of c2 train side by side from the same point, on the <b>same stream of games</b>
+  (stream seed <code>c3ab</code>), so the only difference between them is network size:</p>
+  <ul>
+    <li><b>c3a</b> &mdash; c2 exactly as is, 256 hidden units.</li>
+    <li><b>c3b</b> &mdash; c2 <b>widened</b> to 384 hidden units by function-preserving net2net
+    (<code>experiments/widen.py</code>): the wider net starts out making the <i>exact same decisions</i> as c2, which
+    an automatic startup check (<code>init_check</code>, logged for both runs) confirmed before training began &mdash;
+    so any difference that shows up later is the extra capacity learning something, not a different starting point.
+    It runs about 1.6x slower per iteration.</li>
+  </ul>
+  <p>Both run for about 12 hours; the arm ahead in a large, separate match against c2 then continues alone for the
+  remaining ~36 hours of the 48-hour push, and the other stops. The <a href="training.html">Training</a> tab charts
+  both arms' score against c2 at equal wall time, so the comparison stays fair even though the wider net is slower.</p>
+</section>
+
+<section>
+  <h2>Earlier phases <span class="muted small">history &middot; up to c2</span></h2>
+  <p class="muted small">The sections below are how the project got to c2: the chain question, the GA-base rescoring,
+  what the model plays, and the approach that trained c1 and c2. The current phase is the new stage above; these stay
+  for context.</p>
 </section>
 <section>
   <h2>Against the new GA base <span class="muted small">2026-11-21</span></h2>
@@ -113,8 +151,9 @@ train.py          the stages (STAGES, SCHOOL), PPO from rl-v1's checkpoint, the 
 c/rl.c            the agent in C: 413 inputs of any decision, the net's forward pass, the turn planner (rl_plan),
                   the chain rule experiment, the card school's forced buys, recording
 rl/               Python: core.py (ctypes bridge), net.py (PyTorch model + export to C), jobs.py (game jobs, GAE)
-experiments/      chain_exam.py, plan_vs.py, card_audit.py, goal_check.py, confirm.py, turn_usage.py, journal.py
-opponents/        rl-v1's checkpoint and champion, rl-v2's net, az-v1's best net
+experiments/      chain_exam.py, plan_vs.py, card_audit.py, goal_check.py, confirm.py, turn_usage.py, journal.py,
+                  widen.py (function-preserving net2net, used to build c3b from c2)
+opponents/        rl-v1's checkpoint and champion, rl-v2's net, az-v1's best net, rl3_c2_2654(.npy/_w384.npy) frozen c2
 data/             the chain exam's positions (data/chain_exam.npz)
 results/          every measured number (chain_exam, plan_tests, card_audit_*, goal_*)
 play/             the net's features + forward pass in numpy, for playing against it in the browser (Pyodide)
@@ -126,8 +165,8 @@ publish.py, site_hooks.py, site.json, docs/    this site
 </main>
 <footer>Updated automatically every 15 minutes. Numbers are measured on fresh games, not estimated.</footer>
 <script src="site.js?v=3bcf045e"></script>
-<script src="common.js?v=958183f8"></script>
-<script src="project.js?v=bc963fa2"></script>
+<script src="common.js?v=a74d34e7"></script>
+<script src="project.js?v=ab399d57"></script>
 <script src="overview.js?v=cb92b7c0"></script>
 <script src="favorites.js?v=a2adf90b"></script>
 <script src="rescore.js?v=a92e0e84"></script>
