@@ -13,8 +13,8 @@
   <p class="lede"><b>rl-v3 ("Chain")</b> is one network — a PyTorch model exported to C — that plays every decision of
   a game of Dominion (base set, all 26 kingdom cards): what to buy, what action to play and in what order, trained by
   PPO self-play. It continues one lineage: <b>rl-v1</b>'s champion (82.8% against the GA base genome) is where it
-  started; <b>c1</b> trained that checkpoint further with extra helper inputs and a curriculum and reached <b>71.0%</b>
-  head to head against the rl-v1 champion; <b>c2</b> added a card school for cards the champion never tried and
+  started; <b>c1</b> trained that checkpoint further with extra helper inputs, a curriculum and a card school and reached <b>71.0%</b>
+  head to head against the rl-v1 champion; <b>c2</b> added a card drill on the cards it lost most with and
   reached <b>71.5%</b> — then plateaued, which is what the phase below is trying to fix.</p>
   <p class="countdown" id="countdown"></p>
 </header>
