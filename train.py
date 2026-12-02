@@ -60,6 +60,7 @@ CFG = {
     "frozen": "",            # frozen opponents and their shares before the stage's league, e.g. "c2:0.1,c1:0.1" (FROZEN)
     "eval_vs": "",           # extra evaluation opponents from FROZEN, e.g. "c2,c1" (100 kingdoms x 2 seats each)
     "exclude": "",           # JSON file of kingdoms never trained on ({"kingdoms": ["Card,Card,..."]}, sorted names)
+    "threads": 4,            # torch threads for the update (2 when two runs share the laptop)
 }
 BOTS = ["Big Money", "Smithy-BM", "Witch-BM"]
 AZ_NET = "opponents/az_r2_357.npy"
@@ -90,6 +91,10 @@ STAGES = [
                                        "bots": 0.1, "aznet": 0.05, "azsearch": 0.05}, "school": 0.15,
      "gate": None, "budget": None,
      "expect": "Every earlier model, so beating the champion does not cost strength elsewhere."},
+    {"name": "c2 league", "shares": {"past": 0.30, "champion": 0.05, "ga": 0.05, "bots": 0.03, "rlv2": 0.02},
+     "school": 0.0, "gate": None, "budget": None,
+     "expect": "After c2 (run c3, 48 h): most games against frozen c2 (cfg frozen) and its own recent snapshots, no "
+               "forced buys, 15% older opponents as an anchor so it does not forget them."},
 ]
 
 
@@ -232,6 +237,12 @@ def ppo_update(net, opt, data, cfg, torch, seed=None):
         if stop:
             break
     out = {k: float(np.mean([s[k] for s in stats])) for k in stats[0]}
+    with torch.no_grad():                         # how far the final policy moved, on a fixed sample of the records
+        j = torch.randperm(n, generator=torch.Generator().manual_seed(1))[:8192]
+        lp = policy_logp(net, X[j], L[j], cfg["temp"], torch)[0].gather(1, A[j][:, None]).squeeze(1)
+        dd = lp - OLD[j]
+        out["kl_final"] = float((torch.expm1(dd) - dd).mean())
+        out["clipfrac_final"] = float(((dd.exp() - 1).abs() > cfg["clip"]).float().mean())
     out["updates"] = len(stats)
     out["epochs_done"] = ep + 1
     return out
@@ -279,7 +290,6 @@ def main():
     ap.add_argument("--set", nargs="*", default=[])
     args = ap.parse_args()
     import torch
-    torch.set_num_threads(4)
     from rl.core import kingdom_for_bot, random_kingdom
     from rl.core import NF
     from rl.net import Net, load, save
@@ -294,6 +304,7 @@ def main():
         k, v = kv.split("=")
         cfg[k] = type(CFG[k])(v)
     json.dump(cfg, open(os.path.join(d, "config.json"), "w"), indent=1)
+    torch.set_num_threads(cfg.get("threads", 4))
     write_curriculum(d)
     pool = mp.Pool(cfg["workers"])
     t0 = time.time()
@@ -437,7 +448,7 @@ def main():
         st = STAGES[stage]
         if e["GA base"] > stage_best[0]:
             stage_best[:] = [e["GA base"], it]
-        if stage + 1 < len(STAGES):
+        if stage + 1 < len(STAGES) and st["gate"] is not None:
             key, level = st["gate"]
             if key == "plateau":
                 passed = it - stage_best[1] >= level
@@ -690,7 +701,7 @@ def pick_opponent(kind, i, rng, snaps):
 
 def make_row(it, t0, m, sp, e):
     row = {"iter": it, "hours": round((time.time() - t0) / 3600, 4)}
-    for k in ("pg_loss", "value_loss", "entropy", "kl", "clipfrac", "epochs_done", "ent_coef", "updates"):
+    for k in ("pg_loss", "value_loss", "entropy", "kl", "clipfrac", "kl_final", "clipfrac_final", "epochs_done", "ent_coef", "updates"):
         row[k] = round(m[k], 5) if k in m else ""
     for tag in ["GA base", "champion"] + BOTS + ["bots"] + [t for t in e if t.startswith("vs ")]:
         row[f"eval_{tag.replace(' ', '_').replace('-', '_')}"] = round(e[tag], 4)
