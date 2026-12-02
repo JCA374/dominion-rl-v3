@@ -30,6 +30,6 @@
  "seed": "c3ab",
  "frozen": "c2:0.35,c1:0.05",
  "eval_vs": "c2",
- "exclude": "",
+ "exclude": "results/holdout.json",
  "threads": 4
 }

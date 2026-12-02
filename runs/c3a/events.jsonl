@@ -7,3 +7,6 @@
 {"t": "2026-12-02T22:21:02", "kind": "run_resume", "iter": 65, "stage": "c2 league"}
 {"t": "2026-12-02T22:21:40", "kind": "goal_best", "iter": 66, "check": {"score": 0.9025, "n": 200}, "champion": "runs/c3a/net_66.npy", "eval": "GA 0.902 champ 0.720 BM 0.979 Smithy 0.896 Witch 0.854 bots 0.910"}
 {"t": "2026-12-02T22:22:28", "kind": "goal_best", "iter": 68, "check": {"score": 0.9075, "n": 200}, "champion": "runs/c3a/net_68.npy", "eval": "GA 0.907 champ 0.640 BM 0.979 Smithy 0.896 Witch 0.865 bots 0.913"}
+{"t": "2026-12-02T22:37:02", "kind": "run_resume", "iter": 105, "stage": "c2 league"}
+{"t": "2026-12-02T22:37:17", "kind": "run_resume", "iter": 105, "stage": "c2 league"}
+{"t": "2026-12-02T22:37:17", "kind": "exclusions", "file": "results/holdout.json", "kingdoms": 4000}
