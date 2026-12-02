@@ -1,0 +1,7 @@
+[
+  "Run c2 reached 71.5% vs rl-v1's champion (1,000 games) but flattened: no progress over its last 100 iterations.",
+  "A separate PPO-from-c2 attempt (plain: 51.4%, CI 50.0-52.8; with search-teacher labels: 49.9%, both vs c2 over 4,000 games) was not promoted.",
+  "New 48h push from 2026-12-02: Codex and Gemini both diagnosed 85% of games vs already-beaten opponents (GA ~89%, bots ~93%, champion ~72%), ~20% forced-buy drill games, and tiny updates (final-policy KL ~0.005, corrected from a mid-update ~0.003); Gemini also found a width-ignoring bug and a 7GB OOM risk from parallel runs.",
+  "New c2 league (no forced buys, lr 3e-4, 1,500 games/iter): 35% frozen c2, 5% frozen c1, 30% own snapshots, 15% old-opponent anchor, rest self-play.",
+  "12h A/B, equal wall-clock: c2 as-is (256 units, ~40s/iter) vs a net2net-widened 384-unit copy (~65s/iter, verified identical at creation: same 4,867 decisions, 50.0% vs c2 over 200 games). Decision at 1,000+ fresh kingdoms; promotion bar 53-55% vs c2 on 2,000+ games with no drop vs older opponents."
+]
