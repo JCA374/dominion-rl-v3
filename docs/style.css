@@ -129,6 +129,13 @@ pre { background: var(--code); padding: 10px 12px; border-radius: 8px; overflow-
   .tlrow { grid-template-columns: 80px 1fr; }
 }
 
+/* Overview: folded earlier-phase sections */
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 20px; margin: 10px 0; }
+details[open] { padding-bottom: 16px; }
+details summary { cursor: pointer; padding: 4px 0; }
+details summary b { font-size: 1.02rem; }
+details > :last-child { margin-bottom: 0; }
+
 /* favorites (Overview: what it plays right now) */
 .favgrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
 .favgrid > div { min-width: 0; }
