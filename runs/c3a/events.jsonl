@@ -4,3 +4,6 @@
 {"t": "2026-12-02T21:43:06", "kind": "stage_start", "stage": "c2 league", "index": 3, "iter": 1, "expect": "After c2 (run c3, 48 h): most games against frozen c2 (cfg frozen) and its own recent snapshots, no forced buys, 15% older opponents as an anchor so it does not forget them."}
 {"t": "2026-12-02T21:53:49", "kind": "goal_best", "iter": 19, "check": {"score": 0.8975, "n": 200}, "champion": "runs/c3a/net_19.npy", "eval": "GA 0.897 champ 0.690 BM 1.000 Smithy 0.896 Witch 0.906 bots 0.934"}
 {"t": "2026-12-02T21:54:54", "kind": "goal_best", "iter": 21, "check": {"score": 0.9, "n": 200}, "champion": "runs/c3a/net_21.npy", "eval": "GA 0.900 champ 0.705 BM 0.979 Smithy 0.875 Witch 0.854 bots 0.903"}
+{"t": "2026-12-02T22:21:02", "kind": "run_resume", "iter": 65, "stage": "c2 league"}
+{"t": "2026-12-02T22:21:40", "kind": "goal_best", "iter": 66, "check": {"score": 0.9025, "n": 200}, "champion": "runs/c3a/net_66.npy", "eval": "GA 0.902 champ 0.720 BM 0.979 Smithy 0.896 Witch 0.854 bots 0.910"}
+{"t": "2026-12-02T22:22:28", "kind": "goal_best", "iter": 68, "check": {"score": 0.9075, "n": 200}, "champion": "runs/c3a/net_68.npy", "eval": "GA 0.907 champ 0.640 BM 0.979 Smithy 0.896 Witch 0.865 bots 0.913"}
