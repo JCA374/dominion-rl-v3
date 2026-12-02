@@ -468,7 +468,8 @@ def main():
                 log.event("stage_start", stage=STAGES[stage]["name"], index=stage, iter=it + 1,
                           expect=STAGES[stage].get("expect", ""))
         torch.save({"net": net.state_dict(), "opt": opt.state_dict(), "iter": it, "snaps": snaps,
-                    "stage": stage, "stage_start": stage_start, "totals": totals}, os.path.join(d, "ckpt.pt"))
+                    "stage": stage, "stage_start": stage_start, "totals": totals}, os.path.join(d, "ckpt.tmp"))
+        os.replace(os.path.join(d, "ckpt.tmp"), os.path.join(d, "ckpt.pt"))     # atomic: a stop mid-save keeps the old one
         if cfg["goal_every"] and it % cfg["goal_every"] == 0:
             import subprocess
             import sys

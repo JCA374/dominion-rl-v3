@@ -49,12 +49,18 @@ def main():
     ap.add_argument("--stream", default="screen")
     ap.add_argument("--kingdoms", type=int, default=1000)
     ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--manifest", default="", help="results/holdout.json: play its reserved stream (never trained on)")
     args = ap.parse_args()
     from rl.core import kingdom_for_bot, random_kingdom
     rng = random.Random(f"rl-v3 h2h {args.stream}")
     opp = spec(args.b)
     games = []
-    for i in range(args.kingdoms):
+    if args.manifest:
+        pick = json.load(open(args.manifest))["streams"][args.stream][:args.kingdoms]
+        assert len(pick) == args.kingdoms, f"the manifest's {args.stream} stream has {len(pick)} kingdoms"
+        for i, g in enumerate(pick):
+            games += [{"kingdom": g["kingdom"], "seed": g["seed"], "seat": seat, "opp": opp, "i": i} for seat in (0, 1)]
+    for i in range(0 if args.manifest else args.kingdoms):
         k = kingdom_for_bot(rng, args.b) if args.b in BOTS else random_kingdom(rng)
         s = rng.getrandbits(32)
         games += [{"kingdom": k, "seed": s, "seat": seat, "opp": opp, "i": i} for seat in (0, 1)]
@@ -66,11 +72,11 @@ def main():
     pts = np.array([r["points"] for r in res])
     pair = pts.reshape(-1, 2).mean(1)                         # one value per kingdom (both seats)
     bs = np.random.default_rng(0).choice(pair, (2000, len(pair))).mean(1)
-    out = {"a": args.a, "b": args.b, "stream": args.stream, "kingdoms": args.kingdoms, "games": len(res),
+    out = {"a": args.a, "b": args.b, "stream": args.stream, "manifest": args.manifest, "kingdoms": args.kingdoms, "games": len(res),
            "score": round(float(pts.mean()), 4), "ci95": [round(float(np.percentile(bs, 2.5)), 4),
                                                          round(float(np.percentile(bs, 97.5)), 4)],
            "errors": int(sum(r["error"] for r in res)), "capped": int(sum(r["capped"] for r in res)),
-           "secs": round(time.time() - t0), "t": time.strftime("%Y-%m-%d %H:%M:%S")}
+           "pairs": [round(float(x), 3) for x in pair], "secs": round(time.time() - t0), "t": time.strftime("%Y-%m-%d %H:%M:%S")}
     os.makedirs("results", exist_ok=True)
     json.dump(out, open(f"results/h2h_{args.name}.json", "w"), indent=1)
     print(json.dumps(out))
