@@ -1,0 +1,6 @@
+[
+ "Run c3c (from the 384-wide arm; GAE lambda 0.98, value weight 1.0, half the games vs frozen c2) vs c2, 500 kingdoms x 2 seats each check: iterations 100-900: 51.7, 51.7, 53.8, 54.7, 53.4, 53.7, 53.1, 54.8, 53.4%.",
+ "No regression on the same 300 kingdoms: vs rl-v1 champion 73.0% (c2 73.3%), vs GA base 87.9% (c2 88.6%).",
+ "From iteration 602 a frozen copy of c3c at iteration 400 joins the league (30% c2, 20% c3c-400).",
+ "Homepage simplified (one chart of every check vs c2); final pick on the reserved late stream, promotion on 2,000 sealed kingdoms (bar: 53% with the whole 95% interval above 50%)."
+]
