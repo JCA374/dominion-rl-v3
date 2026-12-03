@@ -5,3 +5,6 @@
 {"t": "2026-12-02T21:46:30", "kind": "goal_best", "iter": 3, "check": {"score": 0.905, "n": 200}, "champion": "runs/c3b/net_3.npy", "eval": "GA 0.905 champ 0.690 BM 1.000 Smithy 0.958 Witch 0.875 bots 0.944"}
 {"t": "2026-12-02T21:48:19", "kind": "goal_best", "iter": 5, "check": {"score": 0.915, "n": 200}, "champion": "runs/c3b/net_5.npy", "eval": "GA 0.915 champ 0.720 BM 0.979 Smithy 0.885 Witch 0.896 bots 0.920"}
 {"t": "2026-12-02T21:58:04", "kind": "goal_best", "iter": 17, "check": {"score": 0.9175, "n": 200}, "champion": "runs/c3b/net_17.npy", "eval": "GA 0.917 champ 0.770 BM 0.979 Smithy 0.927 Witch 0.812 bots 0.906"}
+{"t": "2026-12-03T01:49:00", "kind": "run_resume", "iter": 42, "stage": "c2 league"}
+{"t": "2026-12-03T01:49:00", "kind": "exclusions", "file": "results/holdout.json", "kingdoms": 4000}
+{"t": "2026-12-03T01:51:14", "kind": "goal_best", "iter": 46, "check": {"score": 0.9225, "n": 200}, "champion": "runs/c3b/net_46.npy", "eval": "GA 0.922 champ 0.745 BM 1.000 Smithy 0.948 Witch 0.865 bots 0.938"}
