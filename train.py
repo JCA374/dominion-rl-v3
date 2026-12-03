@@ -75,7 +75,8 @@ RL_V2 = "opponents/rl_v2_z1h_1100.npy"                            # rl-v2's from
 INIT_CKPT = "opponents/rl_v1_r2_2219_ckpt.pt"                      # rl-v1 r2's last checkpoint: net + Adam state
 FROZEN = {"c2": "opponents/rl3_c2_2654.npy", "c1": "opponents/rl3_c1_2300.npy",   # rl-v3's frozen best two
           "champion": CHAMPION,
-          "c3c400": "opponents/rl3_c3c_400.npy"}                     # c3c at 400 (54.7% vs c2): the next bar
+          "c3c400": "opponents/rl3_c3c_400.npy",                     # c3c at 400 (54.7% vs c2): the next bar
+          "c3c1000": "opponents/rl3_c3c_1000.npy"}                   # c3c at 1,000 (54.2% vs c2): the bar after that
 
 # Opponent shares per stage (the rest: the current net, both seats learning). gate: (eval key, level)
 # that ends the stage, or ("plateau", n): no new best against the GA base for n iterations (self-play
