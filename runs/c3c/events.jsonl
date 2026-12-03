@@ -4,3 +4,5 @@
 {"t": "2026-12-03T05:29:49", "kind": "stage_start", "stage": "c2 league", "index": 3, "iter": 1, "expect": "After c2 (run c3, 48 h): most games against frozen c2 (cfg frozen) and its own recent snapshots, no forced buys, 15% older opponents as an anchor so it does not forget them."}
 {"t": "2026-12-03T05:29:49", "kind": "exclusions", "file": "results/holdout.json", "kingdoms": 4000}
 {"t": "2026-12-03T05:41:59", "kind": "goal_best", "iter": 14, "check": {"score": 0.9125, "n": 200}, "champion": "runs/c3c/net_14.npy", "eval": "GA 0.912 champ 0.775 BM 0.969 Smithy 0.917 Witch 0.792 bots 0.892"}
+{"t": "2026-12-03T06:10:24", "kind": "goal_best", "iter": 61, "check": {"score": 0.915, "n": 200}, "champion": "runs/c3c/net_61.npy", "eval": "GA 0.915 champ 0.715 BM 0.979 Smithy 0.906 Witch 0.823 bots 0.903"}
+{"t": "2026-12-03T06:11:00", "kind": "goal_best", "iter": 62, "check": {"score": 0.92, "n": 200}, "champion": "runs/c3c/net_62.npy", "eval": "GA 0.920 champ 0.725 BM 1.000 Smithy 0.906 Witch 0.802 bots 0.903"}
