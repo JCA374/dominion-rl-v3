@@ -33,6 +33,12 @@
  },
  "goal_text": "beat the current best net, c2 (net 2,654), at least 53-55% head to head on 2,000+ fresh games — the 48-hour c2-league A/B that started 2026-12-02 21:43 CET — without dropping below its 82.8% against the GA base",
  "names": {},
+ "tabs": [
+  ["index.html", "Overview"],
+  ["training.html", "Training"],
+  ["log.html", "Log"],
+  ["podcast/index.html", "Podcast"]
+ ],
  "chart": {
   "x": "iter",
   "x_scale": 1,
@@ -257,6 +263,6 @@
   "runs/*/config.json",
   "runs/*/curriculum.json"
  ],
- "main_run": "c3a",
+ "main_run": "c3c",
  "best_column": "eval_vs_c2"
 }

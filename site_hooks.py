@@ -555,7 +555,40 @@ def audits():
                        cwd=ROOT, check=False)
 
 
+def h2h_data(data_dir):
+    """The Overview chart: head-to-head vs frozen c2 over time, from every results/h2h_peek_*.json whose "b" is "c2"
+    and whose "a" is a runs/<run>/net_<iter>.npy path (generic: any later run, e.g. a c4, appears automatically).
+    Drops each file's "pairs" array (one entry per game) -- only the summary is small enough for the homepage."""
+    points = []
+    for p in sorted(glob.glob(os.path.join(ROOT, "results", "h2h_peek_*.json"))):
+        try:
+            d = json.load(open(p))
+        except Exception as ex:
+            print("h2h_data: bad file", p, ex)
+            continue
+        if d.get("b") != "c2":
+            continue
+        a = str(d.get("a", ""))
+        parts = a.split("/")
+        if len(parts) != 3 or parts[0] != "runs":
+            continue
+        digits = "".join(c for c in parts[2] if c.isdigit())
+        if not digits:
+            continue
+        points.append({"run": parts[1], "iter": int(digits), "score": d.get("score"), "ci95": d.get("ci95"),
+                        "games": d.get("games"), "t": d.get("t")})
+    points.sort(key=lambda r: (r["t"] or "", r["run"], r["iter"]))
+    ab_path = os.path.join(ROOT, "results", "ab_decision.json")
+    ab_decision = json.load(open(ab_path)) if os.path.exists(ab_path) else None
+    json.dump({"points": points, "ab_decision": ab_decision}, open(os.path.join(data_dir, "h2h.json"), "w"),
+               separators=(",", ":"))
+
+
 def extra(data_dir):
+    try:
+        h2h_data(data_dir)
+    except Exception as ex:                       # never stops the publisher
+        print("h2h_data failed:", ex)
     try:
         audits()
     except Exception as ex:                       # never stops the publisher

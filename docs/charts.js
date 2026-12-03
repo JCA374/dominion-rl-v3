@@ -70,3 +70,55 @@ function compareChart(canvas, runs, cfg) {
       y: { min: yMin, max: yMax, title: { display: !!cfg.y_label, text: cfg.y_label || '', color: cssv('--muted') }, ticks: { color: cssv('--muted') }, grid: { color: cssv('--line') } } },
     plugins: { legend: { labels: { color: cssv('--ink'), boxWidth: 12 } } } } });
 }
+/** The Overview's one chart: head-to-head score vs a fixed opponent over time, one color per run, with a vertical
+ *  error bar per point for its 95% interval (Chart.js has no error-bar type, so a small plugin draws them). points:
+ *  [{run, iter, score, ci95:[lo,hi], games, t}]. cfg: {runColors: {run: '--token'}, refs: [{y, label, dash}]}. */
+function h2hChart(canvas, points, cfg = {}) {
+  if (!window.Chart || !points.length) return null;
+  const runs = [...new Set(points.map((p) => p.run))];
+  const palette = ['--accent', '--good', '--bad', '--warn', '--muted'];
+  const xOf = (p) => { const t = Date.parse((p.t || '').replace(' ', 'T')); return isNaN(t) ? 0 : t; };
+  const ds = runs.map((run, i) => {
+    const col = cssv((cfg.runColors || {})[run] || palette[i % palette.length]);
+    const rows = points.filter((p) => p.run === run).map((p) => ({
+      x: xOf(p), y: 100 * p.score, lo: 100 * (p.ci95 ? p.ci95[0] : p.score), hi: 100 * (p.ci95 ? p.ci95[1] : p.score),
+      iter: p.iter, games: p.games }));
+    return { label: run, data: rows, borderColor: col, backgroundColor: col, showLine: false, pointRadius: 4, borderWidth: 0 };
+  });
+  const xs = ds.flatMap((d) => d.data.map((p) => p.x));
+  if (!xs.length) return null;
+  const xmin = Math.min(...xs), xmax = Math.max(...xs);
+  const goalY = cfg.goal != null ? 100 * cfg.goal : 53;
+  const refs = cfg.refs || [{ y: 50, label: '= c2', dash: [5, 4] }, { y: goalY, label: `goal ${pct(cfg.goal != null ? cfg.goal : 0.53, 0)}`, dash: [2, 3] }];
+  refs.forEach((r) => {
+    ds.push({ label: r.label, data: [{ x: xmin, y: r.y }, { x: xmax, y: r.y }], borderColor: cssv('--muted'),
+             borderDash: r.dash || [4, 4], borderWidth: 1.5, pointRadius: 0, showLine: true });
+  });
+  // y axis covers every plotted interval (error bars) and both reference lines, padded by 1 point, so nothing clips.
+  const lohi = ds.flatMap((d) => d.data.flatMap((p) => p.lo != null ? [p.lo, p.hi] : [p.y]));
+  const yMin = Math.floor(Math.min(...lohi) - 1), yMax = Math.ceil(Math.max(...lohi) + 1);
+  const errorBars = { id: 'errbars', afterDatasetsDraw(chart) {
+    const { ctx, scales: { y } } = chart;
+    chart.data.datasets.forEach((dataset, i) => {
+      if (dataset.showLine) return;
+      chart.getDatasetMeta(i).data.forEach((el, j) => {
+        const d = dataset.data[j]; if (d.lo == null) return;
+        const yLo = y.getPixelForValue(d.lo), yHi = y.getPixelForValue(d.hi), x = el.x;
+        ctx.save(); ctx.strokeStyle = dataset.borderColor; ctx.lineWidth = 1.5;
+        [[x, yLo, x, yHi], [x - 4, yLo, x + 4, yLo], [x - 4, yHi, x + 4, yHi]].forEach(([x1, y1, x2, y2]) => {
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        });
+        ctx.restore();
+      });
+    });
+  } };
+  return new Chart(canvas, { type: 'line', data: { datasets: ds }, plugins: [errorBars],
+    options: { animation: false, maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
+      scales: {
+        x: { type: 'linear', ticks: { color: cssv('--muted'), callback: (v) => new Date(v).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) },
+             grid: { color: cssv('--line') } },
+        y: { min: yMin, max: yMax, title: { display: true, text: 'score % vs c2', color: cssv('--muted') }, ticks: { color: cssv('--muted') }, grid: { color: cssv('--line') } } },
+      plugins: { legend: { labels: { color: cssv('--ink'), boxWidth: 12 } },
+        tooltip: { callbacks: { label: (ctx) => { const d = ctx.raw;
+          return d.iter != null ? `${ctx.dataset.label}: ${d.y.toFixed(1)}% [${d.lo.toFixed(1)}, ${d.hi.toFixed(1)}] · iter ${d.iter} · n=${d.games}` : `${ctx.dataset.label}: ${d.y.toFixed(1)}%`; } } } } } });
+}

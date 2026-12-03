@@ -9,160 +9,51 @@
 <body>
 <main>
 <header class="hero">
-  <h1>Chains of action cards, and the best Dominion model yet</h1>
-  <p class="lede"><b>rl-v3 ("Chain")</b> is one network — a PyTorch model exported to C — that plays every decision of
-  a game of Dominion (base set, all 26 kingdom cards): what to buy, what action to play and in what order, trained by
-  PPO self-play. It continues one lineage: <b>rl-v1</b>'s champion (82.8% against the GA base genome) is where it
-  started; <b>c1</b> trained that checkpoint further with extra helper inputs, a curriculum and a card school and reached <b>71.0%</b>
-  head to head against the rl-v1 champion; <b>c2</b> added a card drill on the cards it lost most with and
-  reached <b>71.5%</b> — then plateaued, which is what the phase below is trying to fix.</p>
-  <p class="countdown" id="countdown"></p>
+  <h1>Dominion training progress</h1>
+  <p class="lede">A neural network learns to play the card game Dominion. Right now it is trying to beat c2, our
+  best network so far.</p>
 </header>
 
 <section>
-  <h2>Status now</h2>
-  <div class="cards" id="cards"></div>
-  <p class="muted small">Numbers come from the run files and update every 15 minutes. Details on the <a href="training.html">Training</a> tab; the stages on <a href="curriculum.html">Curriculum</a>.</p>
+  <h2>Now</h2>
+  <div class="cards" id="now"></div>
 </section>
 
 <section>
-  <h2>Current phase: breaking c2's plateau <span class="muted small">started 2026-12-02 21:43 CET &middot; 48 h push</span></h2>
-  <p class="lede"><b>Goal:</b> beat c2 (net 2,654, frozen as <code>opponents/rl3_c2_2654.npy</code>) at least
-  <b>53-55%</b> head to head, measured on 2,000+ fresh games, without losing ground against the older opponents
-  (GA base, the bots, az-v1, rl-v2).</p>
-  <p><b>Why it plateaued.</b> Two expert models (Codex and Gemini, as a second opinion) agreed c2 had stalled for a
-  structural reason: about <b>85% of its training games were against opponents it already beat</b> (its own past
-  snapshots, the GA base, the bots), and roughly <b>20% forced its opening buy</b> (the card school) — so most updates
-  reinforced old habits instead of fixing what still loses. The fix, a new stage <b>"c2 league"</b>, rebalances the
-  mix toward opponents it hasn't solved (35% frozen c2, 5% frozen c1, 30% past snapshots, 5% each GA base and rl-v1's
-  champion, 3% bots, 2% rl-v2, the rest ordinary self-play) with no forced buys.</p>
-  <p><b>The A/B.</b> Two copies of c2 train side by side on the same stream of games, so network size is the only
-  difference: <b>c3a</b> is c2 as is (256 hidden units); <b>c3b</b> is c2 <b>widened to 384 units</b> by
-  function-preserving net2net (<code>experiments/widen.py</code>), confirmed to start out making the exact same
-  decisions as c2 before training began. Both run ~12 hours; the arm ahead in a separate match against c2 then
-  continues alone for the rest of the 48-hour push. Live A/B charts on <a href="training.html#ab">Training</a>, every
-  event on <a href="log.html">Log</a>, the full diagnosis on the <a href="podcast/index.html">Podcast</a>.</p>
+  <h2>What's happening <span class="muted small">newest first</span></h2>
+  <div id="timeline"></div>
 </section>
 
 <section>
-  <h2>Decisions <span class="muted small">newest first · why things are the way they are</span></h2>
-  <p class="muted small">Logged with <code>python experiments/journal.py --decision "title" "what was chosen and why" "what was rejected"</code>.</p>
-  <div id="decisions"></div>
+  <h2>Head to head vs c2</h2>
+  <p class="lede" id="chartcaption">Each dot is one check of 1,000 games against c2 on fresh kingdoms; the bar is
+  its 95% interval. Above the dashed line = better than c2.</p>
+  <div class="chartbox"><div class="h" style="height:340px"><canvas id="chart"></canvas></div></div>
+  <p class="muted small" id="abnote">Details: <a href="training.html">Training tab</a>.</p>
 </section>
 
 <section>
-  <h2>Earlier phases <span class="muted small">history &middot; up to c2</span></h2>
-  <p class="muted small">How the project got here, folded up for space — the chain question, the card school, the
-  training approach, the GA-base rescoring and what the model plays. Full detail stays on the
-  <a href="chains.html">Chains</a> and <a href="cards.html">Cards</a> tabs.</p>
-
-  <details>
-    <summary><b>The chain question: does the network need a planner?</b> <span class="muted small">no &middot; 2026-11-19</span></summary>
-    <p>Dominion is a deck-building card game: every turn you play action cards from your hand, then buy cards, and the
-    order inside a turn matters. Take a hand of <i>Festival, Festival, Smithy, Merchant</i> and four victory cards
-    with one action left: play Smithy first and the two Festivals are dead (you buy with $1); play Festival first and
-    you keep the actions to play everything ($23 — a real position from the exam).</p>
-    <p>We built a <b>turn planner</b> that plays every option to the end of the turn on many shuffles of the unseen
-    cards. On 14,243 positions, rl-v1's champion already picks the coin-best card <b>91.6%</b> of the time and loses
-    about <b>$0.09</b> per decision (weakest with Throne Room in hand, 76%). With the planner, or a hand-written
-    chain rule, choosing its actions, the network did <b>not</b> win more games against itself without it
-    (48–50% over 800–2,000 games). So rl-v3 ships with <b>no chain module</b>: the network plays alone, about 3 ms
-    per game.</p>
-  </details>
-
-  <details>
-    <summary><b>Card school and card drill</b> <span class="muted small">2026-11-19 to 2026-11-20</span></summary>
-    <p>The card audit found rl-v1's champion never buys Chapel and rarely buys Mine, Library, Moneylender, Council
-    Room, Smithy, Village or Merchant. The <b>card school</b> forced the first buy to one of those cards in 15% of
-    training games (stages 2-3); paired against the champion on the same games it was worth <b>Chapel +10, Village
-    +5, Festival +4</b> points, and cost Sentry -5 and Militia -3. A follow-up audit of 64,000 games against 8
-    opponents found no card c1 could not manage (worst: 3-4 points lower win rate with it on the table) — so c2 ran a
-    <b>card drill</b> on the 10 weakest cards in 30% of its games instead of forcing an untried buy.</p>
-  </details>
-
-  <details>
-    <summary><b>Approach: how c1 and c2 were trained</b></summary>
-    <p>rl-v3 started from <b>rl-v1's checkpoint</b> (iteration 2,219), which was still improving when stopped (67% →
-    81% against the GA genome over 2,200 iterations), with 115 extra <b>helper inputs</b> from rl-v2 (exact odds of
-    the next hand, and what one more copy of a card would change) added at zero weight, so it began by playing
-    exactly like rl-v1. A curriculum then raised the share of games against the frozen champion to a quarter.</p>
-<pre class="diagram">
- rl-v1 r2 checkpoint (iteration 2,219: weights + Adam state)
-        │  + 115 helper inputs at zero weight (plays exactly as before)
-        ▼
- ┌────────────────────────────────────────────┐   choices, probabilities,
- │ 3,000 games per iteration, the net SAMPLING  │   win estimates, results
- │ 1 home league: GA, bots, az-v1, past selves  │ ──────────────────────────┐
- │ 2 champion:   + rl-v1's champion 25%         │                           ▼
- │ 3 open league: + rl-v2, everything earlier   │      advantages (GAE) ─▶ PPO update
- │ card school (stages 2-3): 15% of games start │                           │
- │   with 2 forced copies of an untried card    │                           │
- └────────────────────────────────────────────┘                           │
-        ▲                                                                  │
-        └──────────────────────────── new net ◀────────────────────────────┘
-   after every update: 400 games vs GA + 300 vs bots + 200 vs the champion (measured only)
-   every 25 updates: goal check, 1,000 fresh games vs GA + 1,000 head to head vs the champion
-   every 100: chain exam + card audit of the newest net
-</pre>
-    <p><b>Real numbers</b> (8-thread laptop CPU, no GPU): 180,771 weights (413 inputs → 256 → 256 → 34 choices + a win
-    estimate), running in C inside the engine. One iteration (3,000 games + PPO update + 900 evaluation games) takes
-    about 40 s. The turn planner costs ~75 µs per rollout, about 60 ms per game with 32 shuffles — cheap enough, but
-    it brought no gain (see the chain question, above).</p>
-    <p><b>What came before:</b> <a href="https://github.com/JCA374/dominion-v1">dominion-v1</a> (an evolved
-    priority-list genome, "GA"), <a href="https://jca374.github.io/dominion-az-v1/">az-v1</a> (AlphaZero-style search
-    over buys, 70% against the GA), <a href="https://jca374.github.io/dominion-rl-v1/">rl-v1</a> (one network for
-    every decision: imitation of the GA, then PPO; 82.8% against the GA and 71.7% against az-v1) and
-    <a href="https://jca374.github.io/dominion-rl-v2/">rl-v2</a> (the same network from random weights, by
-    self-play: ~74%).</p>
-  </details>
-
-  <details>
-    <summary><b>Against the new GA base</b> <span class="muted small">2026-11-21</span></summary>
-    <p class="lede">The GA base got stronger: 17 of its specialists improved with 1,000 more generations, and on each
-    kingdom the eligible specialists now play each other first and the best one plays. Every model was measured
-    again, against the old and the new base on the same fresh games. Bold rows are this project's models; other
-    scores on this site (training curves, goal checks) are against the old base.</p>
-    <div id="rescore" data-mine="rl-v3"></div>
-  </details>
-
-  <details>
-    <summary><b>What it plays right now</b></summary>
-    <div id="favorites"></div>
-    <h3>How it uses its turns: +Actions, +Cards, +Buys</h3>
-    <div id="turnuse"></div>
-  </details>
+  <h2>Listen</h2>
+  <div id="listen"></div>
 </section>
 
-<section>
-  <h2>How to read this site</h2>
-  <div id="guide"></div>
-</section>
-
-<section>
-  <h2>Repo layout</h2>
-<pre class="diagram">
-train.py          the stages (STAGES, SCHOOL), PPO from rl-v1's checkpoint, the evaluation; writes runs/&lt;run&gt;/
-c/rl.c            the agent in C: 413 inputs of any decision, the net's forward pass, the turn planner (rl_plan),
-                  the chain rule experiment, the card school's forced buys, recording
-rl/               Python: core.py (ctypes bridge), net.py (PyTorch model + export to C), jobs.py (game jobs, GAE)
-experiments/      chain_exam.py, plan_vs.py, card_audit.py, goal_check.py, confirm.py, turn_usage.py, journal.py,
-                  widen.py (function-preserving net2net, used to build c3b from c2)
-opponents/        rl-v1's checkpoint and champion, rl-v2's net, az-v1's best net, rl3_c2_2654(.npy/_w384.npy) frozen c2
-data/             the chain exam's positions (data/chain_exam.npz)
-results/          every measured number (chain_exam, plan_tests, card_audit_*, goal_*)
-play/             the net's features + forward pass in numpy, for playing against it in the browser (Pyodide)
-engine/           submodule: the rules (dominion-engine), incl. de_resume_action for the planner
-az-v1/            submodule: az-v1 (its agent, and through it dominion-v1's GA genomes and bots)
-publish.py, site_hooks.py, site.json, docs/    this site
-</pre>
-</section>
+<p class="muted small">Archive: older pages &mdash;
+<a href="curriculum.html">Curriculum</a> &middot;
+<a href="inputs.html">How it sees</a> &middot;
+<a href="model.html">The model</a> &middot;
+<a href="chains.html">Chains</a> &middot;
+<a href="cards.html">Cards</a> &middot;
+<a href="play.html">Play</a> &middot;
+<a href="learn.html">Learn</a> &middot;
+<a href="speed.html">Speed</a> &middot;
+<a href="study.html">Study</a> &middot;
+<a href="lessons.html">Lessons</a>.</p>
 </main>
 <footer>Updated automatically every 15 minutes. Numbers are measured on fresh games, not estimated.</footer>
-<script src="site.js?v=3bcf045e"></script>
-<script src="common.js?v=a74d34e7"></script>
-<script src="project.js?v=ab399d57"></script>
-<script src="overview.js?v=cb92b7c0"></script>
-<script src="favorites.js?v=a2adf90b"></script>
-<script src="rescore.js?v=a92e0e84"></script>
+<script src="site.js?v=6d5e78d5"></script>
+<script src="common.js?v=57946c02"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="charts.js?v=391b0137"></script>
+<script src="overview.js?v=7b517429"></script>
 </body>
 </html>

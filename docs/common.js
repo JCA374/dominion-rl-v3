@@ -21,7 +21,7 @@ window.passText = window.passText || ((p) => kv(p));
   const here = location.pathname.split('/').pop() || 'index.html';
   const nav = document.createElement('nav'); nav.className = 'top';
   nav.innerHTML = `<a class="brand" href="index.html">${SITE.icon || '🧪'} ${SITE.title}</a>` + TABS.map(([h, t]) =>
-    `<a href="${h}" class="${h === here ? 'on' : ''}">${t}</a>`).join('') + (SITE.repo ? `<a href="https://github.com/${SITE.repo}">Code</a>` : '');
+    `<a href="${h}" class="${h === here ? 'on' : ''}">${t}</a>`).join('');
   document.body.prepend(nav);
   const strip = document.createElement('div'); strip.className = 'strip'; strip.id = 'strip';
   nav.after(strip);
@@ -32,7 +32,7 @@ window.passText = window.passText || ((p) => kv(p));
   get('status.json').then((st) => { window.STATUS = st; statusStrip(st); document.dispatchEvent(new CustomEvent('status', { detail: st })); });
 })();
 
-/** The one-line status on every page: run alive or not, stage, best result, when the site last updated.
+/** The one-line status on every page: run alive or not, run name, when the site last updated.
  *  A red banner when the site has not updated for `stale_minutes` (default 60): the publish loop may have died. */
 function statusStrip(st) {
   const el = $('strip'); if (!el) return;
@@ -40,20 +40,15 @@ function statusStrip(st) {
   const s = st.strip || {}, C = st.config || {};
   const age = st.updated_ts ? Date.now() / 1000 - st.updated_ts : null;
   const staleAfter = 60 * (C.stale_minutes || 60);
-  const dot = s.alive ? '<span class="dot on"></span>training now' : '<span class="dot"></span>' + (s.run ? 'stopped' : 'no run');
+  const stale = age != null && age > staleAfter;
+  const dot = s.alive
+    ? '<span class="dot on"></span>' + (stale ? 'Last reported running' : 'training now')
+    : '<span class="dot"></span>' + (stale ? 'Last reported stopped' : (s.run ? 'stopped' : 'no run'));
   const parts = [dot];
   if (s.run) parts.push(`run <b>${esc(s.run)}</b>`);
-  if (s.stage) parts.push(`stage <b>${esc(s.stage)}</b>`);
-  if (s.best_text) parts.push(`best <b>${esc(s.best_text)}</b>`);
-  if (s.goal_text) parts.push(`goal ${esc(s.goal_text)}`);
-  if (s.ab && s.ab.length) {                  // several runs trained side by side (site.json "ab"): one at a time
-    parts.push('A/B: ' + s.ab.map((a) => `${esc(a.label || a.run)} ` +
-      `${a.alive ? '<span class="dot on"></span>training' : '<span class="dot"></span>stopped'}` +
-      `${a.value_text ? ' ' + esc(a.value_text) : ''}${a.hours_text ? ' (' + esc(a.hours_text) + ')' : ''}`).join(' <span class="sep">·</span> '));
-  }
   parts.push(`<a href="training.html">updated ${age != null ? ago(age) : esc(st.updated)}</a>`);
   el.innerHTML = parts.map((x) => `<span>${x}</span>`).join('<span class="sep">·</span>');
-  if (age != null && age > staleAfter) {
+  if (stale) {
     const b = document.createElement('div'); b.className = 'stale';
     b.textContent = `⚠️ This site has not updated since ${st.updated} (${ago(age)}). The publish loop may have stopped: check publish_loop.pid and logs/publish.log on the training machine.`;
     el.after(b);

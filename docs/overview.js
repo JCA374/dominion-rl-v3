@@ -1,36 +1,90 @@
-// Overview page: status cards, the decisions log, and the guide to the tabs (all from data/status.json).
-const TAB_HELP = {
-  'index.html': 'What the project is, how it works, the decisions taken, and where things are.',
-  'log.html': 'What is happening, newest first: notes, stage passes, best checks, crashes, with replays.',
-  'training.html': 'Progress charts, the goal table, the stage timeline, run comparison and an estimate of when the goal is reached.',
-  'curriculum.html': 'The stages each run goes through: world, reward, pass check, cap and what was expected, written before the stage ran.',
-  'senses.html': 'Every input the model gets, what it may not see, and the test that checks it.',
-  'inputs.html': 'Every input the model gets: where it comes from, what each feature means, the splits and the leakage rule.',
-  'model.html': 'What the model is and how it learns, with generated pictures of the real network and a timeline of its champions.',
-  'play.html': 'Watch the newest models on a fixed set of games and compare them side by side.',
-  'speed.html': 'The machine, the profiles and the before/after timings of each optimisation.',
-  'study.html': 'For someone learning from the project: a reading order, the key concepts, a glossary, how to reproduce it, exercises.',
-  'lessons.html': 'What this project taught, as rules for the next one.',
-  'podcast/index.html': 'Short spoken episodes about the progress, with transcripts.',
-};
-document.addEventListener('status', (ev) => {
-  const st = ev.detail; if (!st) { $('cards').innerHTML = '<p class="muted">No data yet.</p>'; return; }
-  const C = st.config || {}, s = st.strip || {};
-  if (C.deadline) {
-    const tick = () => {
-      const sec = Math.max(0, (new Date(C.deadline) - new Date()) / 1000);
-      const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
-      $('countdown').textContent = sec ? `⏱ ${d} d ${h} h ${m} min left${C.deadline_text ? ' until ' + C.deadline_text : ''}` : 'Deadline reached.';
-    };
-    tick(); setInterval(tick, 30000);
+// Overview page: the "Now" box, the one head-to-head chart, the decision timeline and the podcast list.
+// Status comes from the shared 'status' event (common.js); the chart and the podcast list fetch their own small
+// data files directly, since status.json does not carry them.
+let DEADLINE = null;
+function timeLeftText() {
+  if (!DEADLINE) return '–';
+  const sec = Math.max(0, (DEADLINE - new Date()) / 1000);
+  if (!sec) return 'reached';
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  return (d ? d + ' d ' : '') + h + ' h ' + m + ' min';
+}
+
+function renderNow(st, h2h) {
+  if (!st) { $('now').innerHTML = '<p class="muted">No data yet.</p>'; return; }
+  const C = st.config || {}, runs = st.runs || [];
+  DEADLINE = C.deadline ? new Date(C.deadline) : null;
+  const alive = runs.filter((r) => r.alive);
+  const run = alive[0] || runs[runs.length - 1] || null;
+  const iterText = run && run.last && run.last.iter != null ? Number(run.last.iter).toLocaleString() : '–';
+
+  const pts = (h2h && h2h.points) || [];
+  const aliveRun = alive[0] || null;
+  // newest check for the alive run; if there is no alive run, fall back to the newest check overall; if the alive
+  // run has no checks yet, say so rather than showing an older run's number.
+  const pool = aliveRun ? pts.filter((p) => p.run === aliveRun.run) : pts;
+  const latest = pool.length ? pool[pool.length - 1] : null;
+  let checkCard;
+  if (latest) {
+    const [lo, hi] = latest.ci95 || [latest.score, latest.score];
+    const verdict = lo > 0.5 ? 'Ahead' : hi < 0.5 ? 'Behind' : 'Too close to call';
+    checkCard = { k: 'Latest check vs c2', v: pct(latest.score),
+      s: `${esc(latest.run)} iteration ${latest.iter} · ${latest.games} games · 95% ${pct(lo)}–${pct(hi)} · ${verdict}` };
+  } else {
+    checkCard = { k: 'Latest check vs c2', v: '–', s: 'Awaiting first check' };
   }
-  const cards = [['Run', s.run || '–', s.alive ? 'training now' : 'stopped'], ...(s.stage ? [['Stage', s.stage, s.stages_text || '']] : []),
-    ['Best verified', s.verified_text || '–', s.verified_sub || 'goal check on unseen episodes'],
-    ['Best check', s.best_text || '–', 'best of many: flatters'],
-    ['Goal', s.goal_text || '–', C.goal_text || '']];
-  $('cards').innerHTML = cards.map(([k, v, sub]) => `<div class="card"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join('');
-  const dec = st.decisions || [];
-  $('decisions').innerHTML = dec.length ? dec.map((d) => `<div class="box dec"><h3>${esc(d.title)} <span class="muted small">${esc(d.t)}</span></h3>
-    <p>${esc(d.text)}</p>${d.rejected ? `<p class="muted"><b>Rejected:</b> ${esc(d.rejected)}</p>` : ''}</div>`).join('') : '<p class="muted">No decisions logged yet.</p>';
-  $('guide').innerHTML = '<dl class="guide">' + TABS.map(([h, t]) => `<dt><a href="${h}">${esc(t)}</a></dt><dd>${esc(TAB_HELP[h] || '')}</dd>`).join('') + '</dl>';
+
+  const timeCard = { k: 'Time left', v: timeLeftText(), s: C.deadline_text ? 'until ' + C.deadline_text : '', id: 'timeleft' };
+  if (!DEADLINE) { timeCard.v = 'Training window ended'; }
+
+  const runLine = run ? `${esc(run.run)} · iteration ${esc(iterText)} · ${run.alive ? 'training now' : 'stopped'}` : '–';
+
+  $('now').innerHTML = `<div class="card"><div class="k">${esc(checkCard.k)}</div><div class="v">${checkCard.v}</div><div class="s">${checkCard.s}</div></div>` +
+    `<div class="card"><div class="k">${esc(timeCard.k)}</div><div class="v" id="${timeCard.id}">${esc(timeCard.v)}</div><div class="s">${esc(timeCard.s)}</div></div>` +
+    `<p class="muted small">${runLine}</p>`;
+  setInterval(() => {
+    const el = $('timeleft');
+    if (el && DEADLINE) el.textContent = timeLeftText();
+  }, 30000);
+}
+
+function renderChart(h2h, st) {
+  const pts = (h2h && h2h.points) || [];
+  const box = $('chart') && $('chart').closest('.chartbox');
+  if (!pts.length) { if (box) box.innerHTML = '<p class="muted">Not measured yet.</p>'; return; }
+  const goal = st && st.config && st.config.goal && st.config.goal.target;
+  h2hChart($('chart'), pts, { goal });
+}
+
+function timelineHtml(decisions) {
+  const dec = decisions.slice(0, 3);
+  if (!dec.length) return '<p class="muted">No decisions logged yet.</p>';
+  return dec.map((d) => `<details><summary><b>${esc(d.title)}</b> <span class="muted small">${esc((d.t || '').replace('T', ' ').slice(0, 16))}</span></summary>` +
+    `<p>${esc(d.text)}</p>${d.rejected ? `<p class="muted"><b>Rejected:</b> ${esc(d.rejected)}</p>` : ''}</details>`).join('') +
+    '<p class="muted small"><a href="log.html">All updates in the Log</a></p>';
+}
+
+function renderListen(d) {
+  const el = $('listen');
+  if (!d || !d.episodes || !d.episodes.length) { el.innerHTML = '<p class="muted">No episodes yet.</p>'; return; }
+  const eps = d.episodes, newest = eps[0], src = (newest.mp3 || '').replace(/^\.\.\//, '');
+  el.innerHTML = `<div class="box">
+      <h3>${esc(newest.title)}</h3>
+      <p class="muted small">${esc(newest.date)} · ${esc(newest.minutes)} min</p>
+      <audio controls preload="metadata" style="width:100%" src="${esc(src)}"></audio>
+    </div>
+    <ul>${eps.slice(1).map((e) => `<li><a href="podcast/index.html">${esc(e.title)}</a> <span class="muted small">${esc(e.date)}</span></li>`).join('')}</ul>
+    <p class="muted small">All episodes, with notes and transcripts, on the <a href="podcast/index.html">Podcast</a> tab.</p>`;
+}
+
+Promise.all([
+  window.STATUS ? Promise.resolve(window.STATUS)       // common.js may have fired 'status' before this script ran
+    : new Promise((resolve) => document.addEventListener('status', (ev) => resolve(ev.detail), { once: true })),
+  get('h2h.json'),
+  get('podcast.json'),
+]).then(([st, h2h, podcast]) => {
+  renderNow(st, h2h);
+  renderChart(h2h, st);
+  $('timeline').innerHTML = timelineHtml((st && st.decisions) || []);
+  renderListen(podcast);
 });
