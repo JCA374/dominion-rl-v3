@@ -12,3 +12,4 @@
 {"t": "2026-12-03T16:36:18", "kind": "run_resume", "iter": 1039, "stage": "c2 league"}
 {"t": "2026-12-03T16:36:18", "kind": "exclusions", "file": "results/holdout.json", "kingdoms": 4000}
 {"t": "2026-12-03T19:53:46", "kind": "rejected", "iter": 1350, "errors": 0, "overflow": 1}
+{"t": "2026-12-03T21:51:39", "kind": "goal_best", "iter": 1536, "check": {"score": 0.935, "n": 200}, "champion": "runs/c3c/net_1536.npy", "eval": "GA 0.935 champ 0.715 BM 0.938 Smithy 0.917 Witch 0.833 bots 0.896"}
