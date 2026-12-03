@@ -183,7 +183,7 @@
   }
  ],
  "ab": {
-  "title": "c2 league A/B (c3a vs c3b)",
+  "title": "c2 league: A/B (c3a vs c3b), then c3c",
   "x": "cpu_hours",
   "x_label": "CPU hours of training (equal compute: the arms now run one after the other)",
   "smooth": 20,
@@ -197,6 +197,11 @@
     "run": "c3b",
     "label": "c3b · 384h, widened by net2net",
     "color": "--good"
+   },
+   {
+    "run": "c3c",
+    "label": "c3c · from c3b 530, lam 0.98, half vs c2",
+    "color": "--bad"
    }
   ],
   "charts": [
