@@ -13,3 +13,4 @@
 {"t": "2026-12-03T16:36:18", "kind": "exclusions", "file": "results/holdout.json", "kingdoms": 4000}
 {"t": "2026-12-03T19:53:46", "kind": "rejected", "iter": 1350, "errors": 0, "overflow": 1}
 {"t": "2026-12-03T21:51:39", "kind": "goal_best", "iter": 1536, "check": {"score": 0.935, "n": 200}, "champion": "runs/c3c/net_1536.npy", "eval": "GA 0.935 champ 0.715 BM 0.938 Smithy 0.917 Witch 0.833 bots 0.896"}
+{"t": "2026-12-04T09:27:45", "kind": "goal_best", "iter": 2640, "check": {"score": 0.9375, "n": 200}, "champion": "runs/c3c/net_2640.npy", "eval": "GA 0.938 champ 0.680 BM 1.000 Smithy 0.917 Witch 0.760 bots 0.892"}
