@@ -1,0 +1,6 @@
+[
+ "Pick on 1,000 reserved kingdoms x 2 seats: c3c 3200 and 3400 57.0%, 3500 56.9%, 2800 56.4%, 3600 55.7%, 2700 54.5% vs c2. Chosen: 3200.",
+ "Sealed promotion test, 2,000 never-trained kingdoms x 2 seats: c3c-3200 55.7% [54.4, 57.0] vs c2, 0 errors.",
+ "Older opponents, same fresh kingdoms (new vs c2): champion 72.0 vs 69.1%, c1 56.0 vs 50.4%, GA 89.3 vs 89.6%, rl-v2 79.0 vs 79.8% (2,000 paired kingdoms, -0.76 pts [-2.15, +0.64]).",
+ "What worked: GAE lambda 0.98 (was 0.95), value weight 1.0, a league of frozen c2 plus frozen copies of the learner (iterations 400 and 1,000). Not yet plugged into the Steam autopilot."
+]
