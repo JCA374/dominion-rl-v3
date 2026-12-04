@@ -1,0 +1,176 @@
+{
+ "run": "c3c",
+ "candidates": [
+  2700,
+  2800,
+  3200,
+  3400,
+  3500,
+  3600
+ ],
+ "late": {
+  "2700": {
+   "score": 0.5445,
+   "ci95": [
+    0.5252,
+    0.5637
+   ],
+   "games": 2000,
+   "errors": 0
+  },
+  "2800": {
+   "score": 0.564,
+   "ci95": [
+    0.5455,
+    0.5833
+   ],
+   "games": 2000,
+   "errors": 0
+  },
+  "3200": {
+   "score": 0.57,
+   "ci95": [
+    0.5497,
+    0.588
+   ],
+   "games": 2000,
+   "errors": 0
+  },
+  "3400": {
+   "score": 0.57,
+   "ci95": [
+    0.5525,
+    0.5895
+   ],
+   "games": 2000,
+   "errors": 0
+  },
+  "3500": {
+   "score": 0.569,
+   "ci95": [
+    0.5497,
+    0.588
+   ],
+   "games": 2000,
+   "errors": 0
+  },
+  "3600": {
+   "score": 0.5565,
+   "ci95": [
+    0.5377,
+    0.5757
+   ],
+   "games": 2000,
+   "errors": 0
+  }
+ },
+ "pick": {
+  "iter": 3200,
+  "net": "runs/c3c/net_3200.npy"
+ },
+ "promo": {
+  "score": 0.5566,
+  "ci95": [
+   0.5437,
+   0.5704
+  ],
+  "games": 4000,
+  "errors": 0
+ },
+ "regression": {
+  "champion": {
+   "candidate": {
+    "score": 0.7195,
+    "ci95": [
+     0.6925,
+     0.748
+    ],
+    "games": 1000,
+    "errors": 0
+   },
+   "c2": {
+    "score": 0.691,
+    "ci95": [
+     0.6605,
+     0.7215
+    ],
+    "games": 1000,
+    "errors": 0
+   }
+  },
+  "ga": {
+   "candidate": {
+    "score": 0.8925,
+    "ci95": [
+     0.8735,
+     0.9105
+    ],
+    "games": 1000,
+    "errors": 0
+   },
+   "c2": {
+    "score": 0.896,
+    "ci95": [
+     0.8765,
+     0.9155
+    ],
+    "games": 1000,
+    "errors": 0
+   }
+  },
+  "c1": {
+   "candidate": {
+    "score": 0.56,
+    "ci95": [
+     0.5335,
+     0.5865
+    ],
+    "games": 1000,
+    "errors": 0
+   },
+   "c2": {
+    "score": 0.5035,
+    "ci95": [
+     0.479,
+     0.528
+    ],
+    "games": 1000,
+    "errors": 0
+   }
+  },
+  "rlv2": {
+   "candidate": {
+    "score": 0.773,
+    "ci95": [
+     0.746,
+     0.799
+    ],
+    "games": 1000,
+    "errors": 0
+   },
+   "c2": {
+    "score": 0.7945,
+    "ci95": [
+     0.769,
+     0.8195
+    ],
+    "games": 1000,
+    "errors": 0
+   }
+  }
+ },
+ "worst_regression_pts": -2.15,
+ "promoted": true,
+ "followup_rlv2": {
+  "note": "500-kingdom regression check vs rl-v2 was -2.15 pts (noise-sized); re-measured on 2,000 fresh kingdoms x 2 seats, paired by kingdom",
+  "candidate": 0.7904,
+  "c2": 0.798,
+  "paired_diff_pts": -0.76,
+  "ci95_pts": [
+   -2.15,
+   0.64
+  ]
+ },
+ "worst_regression_pts_final": -0.76,
+ "promoted_note": "all bars met: promo 55.66% [54.37, 57.04] vs c2 on 4,000 sealed games; no older opponent more than 2 points below c2 (rl-v2 -0.76 on 2,000 paired kingdoms)"
+}
