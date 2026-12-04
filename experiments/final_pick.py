@@ -2,7 +2,7 @@
 sealed promo stream (2,000 kingdoms x 2 seats vs c2), plus regression checks against older opponents on the same
 fresh kingdoms for the candidate and for c2 (so the two compare on identical games).
 
-    python experiments/final_pick.py [--run c3c] [--every 100] [--last 8]
+    python experiments/final_pick.py [--run c3c] [--every 100] [--last 3] [--top 5]
 Out: results/final_pick.json. Promotion bar: score >= 53% vs c2 with the 95% interval above 50%, and no older-opponent
 score more than 2 points below c2's on the same games.
 """
@@ -33,11 +33,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="c3c")
     ap.add_argument("--every", type=int, default=100)
-    ap.add_argument("--last", type=int, default=8)
+    ap.add_argument("--last", type=int, default=3, help="the newest checkpoints (multiples of --every)")
+    ap.add_argument("--top", type=int, default=5, help="plus the best checkpoints by their peek checks")
     a = ap.parse_args()
     its = sorted(int(re.search(r"net_(\d+)\.npy$", p).group(1)) for p in glob.glob(f"runs/{a.run}/net_*.npy"))
-    cands = [i for i in its if i % a.every == 0][-a.last:]
-    out = {"run": a.run, "late": {}}
+    peeks = {}                                                   # earlier checks (peek stream, not reserved)
+    for f in glob.glob(f"results/h2h_peek_{a.run}_*.json"):
+        peeks[int(re.search(r"_(\d+)\.json$", f).group(1))] = json.load(open(f))["score"]
+    top = sorted(peeks, key=peeks.get, reverse=True)[:a.top]
+    last = [i for i in its if i % a.every == 0][-a.last:]
+    cands = sorted({i for i in top + last if os.path.exists(f"runs/{a.run}/net_{i}.npy")})
+    out = {"run": a.run, "candidates": cands, "late": {}}
     for i in cands:                                              # checkpoint choice: reserved late stream
         out["late"][i] = h2h(f"runs/{a.run}/net_{i}.npy", "c2", f"late_{a.run}_{i}", "late", 1000)
     best = max(cands, key=lambda i: out["late"][i]["score"])
