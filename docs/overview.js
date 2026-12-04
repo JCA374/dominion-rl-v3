@@ -10,8 +10,17 @@ function timeLeftText() {
   return (d ? d + ' d ' : '') + h + ' h ' + m + ' min';
 }
 
+function finalHtml(f) {
+  // the push's one sealed promotion test, shown above the live cards once it exists
+  return `<div class="box" style="margin-bottom:1rem"><h3>Result: ${f.promoted ? 'a new best network' : 'c2 stays the best'}</h3>
+    <p>The final pick (c3c, iteration ${esc(String(f.iter))}) scored <b>${pct(f.score)}</b> against c2 on
+    ${Number(f.games).toLocaleString()} sealed games (95% ${pct(f.ci95[0])}&ndash;${pct(f.ci95[1])}).
+    ${f.promoted ? 'It also held its level against every older opponent, so it is promoted.' : ''}</p></div>`;
+}
+
 function renderNow(st, h2h) {
   if (!st) { $('now').innerHTML = '<p class="muted">No data yet.</p>'; return; }
+  if (h2h && h2h.final) { $('now').innerHTML = finalHtml(h2h.final); return; }
   const C = st.config || {}, runs = st.runs || [];
   DEADLINE = C.deadline ? new Date(C.deadline) : null;
   const alive = runs.filter((r) => r.alive);

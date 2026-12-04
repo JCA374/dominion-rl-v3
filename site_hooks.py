@@ -580,7 +580,13 @@ def h2h_data(data_dir):
     points.sort(key=lambda r: (r["t"] or "", r["run"], r["iter"]))
     ab_path = os.path.join(ROOT, "results", "ab_decision.json")
     ab_decision = json.load(open(ab_path)) if os.path.exists(ab_path) else None
-    json.dump({"points": points, "ab_decision": ab_decision}, open(os.path.join(data_dir, "h2h.json"), "w"),
+    fp = os.path.join(ROOT, "results", "final_pick.json")          # end of the push: the sealed promotion test
+    final = None
+    if os.path.exists(fp):
+        f = json.load(open(fp))
+        final = {"iter": f["pick"]["iter"], "score": f["promo"]["score"], "ci95": f["promo"]["ci95"],
+                 "games": f["promo"]["games"], "promoted": f.get("promoted"), "note": f.get("promoted_note", "")}
+    json.dump({"points": points, "ab_decision": ab_decision, "final": final}, open(os.path.join(data_dir, "h2h.json"), "w"),
                separators=(",", ":"))
 
 
